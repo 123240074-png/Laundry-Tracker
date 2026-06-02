@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laundry Tracker — Pantau Cucianmu di Mana Saja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal:       #00BFA5;
+      --teal-dark:  #009688;
+      --teal-light: #E0F2F1;
+      --navy:       #1A1F36;
+      --navy-soft:  #2D3555;
+      --white:      #FFFFFF;
+      --off-white:  #F8FAFB;
+      --gray-100:   #F1F4F7;
+      --gray-300:   #CBD5E1;
+      --gray-500:   #64748B;
+      --gray-700:   #334155;
+      --success:    #22C55E;
+      --warning:    #F59E0B;
+      --danger:     #EF4444;
+      --purple:     #7C3AED;
+      --radius:     16px;
+      --radius-sm:  10px;
+      --shadow:     0 4px 24px rgba(0,0,0,0.08);
+      --shadow-lg:  0 8px 40px rgba(0,0,0,0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--navy);
+      min-height: 100vh;
+      max-width: 430px;
+      margin: 0 auto;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ─── SCREENS ──────────────────────────── */
+    .screen { display: none; flex-direction: column; min-height: 100vh; padding-bottom: 80px; }
+    .screen.active { display: flex; }
+
+    /* ─── TOP BAR ──────────────────────────── */
+    .topbar {
+      background: var(--navy);
+      color: var(--white);
+      padding: 20px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar-logo .icon {
+      width: 36px; height: 36px;
+      background: var(--teal);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .topbar-logo span {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .topbar-logo span em {
+      color: var(--teal);
+      font-style: normal;
+    }
+    .notif-btn {
+      width: 38px; height: 38px;
+      background: var(--navy-soft);
+      border: none;
+      border-radius: 10px;
+      color: var(--white);
+      font-size: 17px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .notif-badge {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 8px; height: 8px;
+      background: var(--teal);
+      border-radius: 50%;
+      border: 1.5px solid var(--navy);
+    }
+
+    /* ─── HERO CARD ──────────────────────────── */
+    .hero-card {
+      margin: 16px;
+      background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+      border-radius: 20px;
+      padding: 24px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: 40px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+    .hero-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 6px;
+    }
+    .hero-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .hero-sub {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 16px;
+    }
+    .hero-stat {
+      flex: 1;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .hero-stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      font-family: 'Space Mono', monospace;
+    }
+    .hero-stat-label {
+      font-size: 11px;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    /* ─── ACTIVE ORDER CARD ──────────────────────────── */
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 20px 16px 10px;
+    }
+    .section-title span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-500);
+      float: right;
+      cursor: pointer;
+    }
+    .section-title span:hover { color: var(--teal); }
+
+    .order-card {
+      margin: 0 16px 12px;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .order-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+    .order-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .order-id {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+    .order-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .order-laundry {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-washing  { background: #EFF6FF; color: #2563EB; }
+    .badge-drying   { background: #FFF7ED; color: #EA580C; }
+    .badge-ironing  { background: #F5F3FF; color: var(--purple); }
+    .badge-done     { background: #F0FDF4; color: #16A34A; }
+    .badge-queue    { background: #FEF9C3; color: #CA8A04; }
+    .badge-pickup   { background: #ECFDF5; color: #059669; }
+
+    /* Progress Track */
+    .progress-track {
+      display: flex;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 0;
+    }
+    .pt-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .pt-step::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background: var(--gray-100);
+      z-index: 0;
+    }
+    .pt-step:last-child::before { display: none; }
+    .pt-step.done::before { background: var(--teal); }
+
+    .pt-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      z-index: 1;
+      background: var(--gray-100);
+      color: var(--gray-500);
+      transition: all 0.3s;
+    }
+    .pt-step.done .pt-dot { background: var(--teal); color: var(--white); }
+    .pt-step.active .pt-dot {
+      background: var(--teal-dark);
+      color: var(--white);
+      box-shadow: 0 0 0 4px rgba(0,191,165,0.2);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(0,191,165,0.2); }
+      50% { box-shadow: 0 0 0 8px rgba(0,191,165,0.08); }
+    }
+    .pt-label {
+      font-size: 9px;
+      color: var(--gray-500);
+      margin-top: 5px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .pt-step.done .pt-label,
+    .pt-step.active .pt-label { color: var(--teal-dark); }
+
+    .order-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--gray-100);
+      padding-top: 12px;
+    }
+    .order-eta {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+    .order-eta strong { color: var(--navy); }
+    .order-weight {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal-dark);
+    }
+
+    /* ─── QUICK ACTIONS ──────────────────────────── */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 4px 16px 0;
+    }
+    .qa-btn {
+      background: var(--white);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .qa-btn:hover { transform: translateY(-2px); background: var(--teal-light); }
+    .qa-btn:hover .qa-icon { background: var(--teal); color: var(--white); }
+    .qa-icon {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: var(--teal-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      transition: all 0.15s;
+    }
+    .qa-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gray-700);
+      text-align: center;
+    }
+
+    /* ─── ANTRIAN ──────────────────────────── */
+    .queue-list { padding: 0 16px; }
+    .queue-item {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .queue-pos {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: var(--white);
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .queue-pos.yours { background: var(--teal); }
+    .queue-info { flex: 1; }
+    .queue-name { font-size: 14px; font-weight: 700; }
+    .queue-detail { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+    .queue-eta { font-size: 12px; font-weight: 600; color: var(--teal-dark); }
+
+    /* ─── RIWAYAT ──────────────────────────── */
+    .history-item {
+      margin: 0 16px 10px;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .history-item:hover { transform: translateY(-1px); }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .history-id {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+    .history-name { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .history-laundry { font-size: 12px; color: var(--gray-500); }
+    .history-meta {
+      display: flex;
+      gap: 16px;
+      border-top: 1px solid var(--gray-100);
+      padding-top: 10px;
+    }
+    .hm-item { font-size: 12px; color: var(--gray-500); }
+    .hm-item strong { color: var(--navy); display: block; font-size: 13px; }
+    .rating-stars { color: var(--warning); font-size: 12px; }
+
+    /* ─── CHAT ──────────────────────────── */
+    .chat-header {
+      background: var(--white);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chat-avatar {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .chat-name { font-size: 15px; font-weight: 700; }
+    .chat-online { font-size: 11px; color: var(--success); font-weight: 600; }
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .msg {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .msg.them {
+      background: var(--white);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      box-shadow: var(--shadow);
+    }
+    .msg.me {
+      background: var(--teal);
+      color: var(--white);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-time { font-size: 10px; opacity: 0.6; margin-top: 4px; }
+    .msg.me .msg-time { text-align: right; }
+    .chat-input-area {
+      padding: 12px 16px;
+      background: var(--white);
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid var(--gray-100);
+      border-radius: 24px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-input:focus { border-color: var(--teal); }
+    .chat-send {
+      width: 42px; height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: var(--teal);
+      color: var(--white);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .chat-send:hover { background: var(--teal-dark); }
+
+    /* ─── NOTIF ──────────────────────────── */
+    .notif-item {
+      margin: 0 16px 10px;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: var(--shadow);
+    }
+    .notif-item.unread { border-left: 3px solid var(--teal); }
+    .notif-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .notif-icon.teal { background: var(--teal-light); }
+    .notif-icon.orange { background: #FFF7ED; }
+    .notif-icon.purple { background: #F5F3FF; }
+    .notif-icon.green { background: #F0FDF4; }
+    .notif-text { flex: 1; }
+    .notif-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .notif-body { font-size: 12px; color: var(--gray-500); line-height: 1.4; }
+    .notif-time { font-size: 11px; color: var(--gray-300); margin-top: 4px; }
+
+    /* ─── BOTTOM NAV ──────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--white);
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      z-index: 100;
+      padding: 6px 0 10px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.07);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 0;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all 0.15s;
+    }
+    .nav-icon { font-size: 22px; transition: transform 0.15s; }
+    .nav-label { font-size: 10px; font-weight: 600; color: var(--gray-500); }
+    .nav-item.active .nav-label { color: var(--teal-dark); }
+    .nav-item.active .nav-icon { transform: scale(1.15); }
+
+    /* ─── MODAL / TOAST ──────────────────────────── */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      white-space: nowrap;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26,31,54,0.6);
+      z-index: 200;
+      backdrop-filter: blur(2px);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: var(--white);
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 430px;
+      padding: 24px 20px 36px;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: var(--gray-300);
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+
+    /* Detail order modal */
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 13px;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row span:first-child { color: var(--gray-500); }
+    .detail-row span:last-child { font-weight: 600; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: var(--teal);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--teal-dark); }
+
+    /* ─── EMPTY STATE ──────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 32px;
+    }
+    .empty-state .es-icon { font-size: 56px; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; color: var(--gray-500); line-height: 1.5; }
+
+    /* ─── NEW ORDER FORM ──────────────────────────── */
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--gray-700); margin-bottom: 6px; display: block; }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--white);
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--teal); }
+
+    /* ─── SCROLL HELPER ──────────────────────────── */
+    .scroll-area { overflow-y: auto; flex: 1; }
+
+    /* ─── RATING MODAL ──────────────────────────── */
+    .rating-input { display:flex; gap:8px; justify-content:center; margin:12px 0 20px; }
+    .star-btn {
+      font-size: 36px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s;
+      filter: grayscale(1) opacity(0.4);
+    }
+    .star-btn.lit { filter: none; transform: scale(1.1); }
+    .star-btn:hover { transform: scale(1.2); }
+
+    /* ─── HIDDEN HISTORY ──────────────────────────── */
+    .history-item[data-status] { transition: opacity 0.2s; }
+    .history-item.hidden { display: none; }
+
+    /* Beranda hero section tabs */
+    .tab-pills {
+      display: flex;
+      gap: 8px;
+      margin: 0 16px 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-pills::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      flex-shrink: 0;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--gray-100);
+      color: var(--gray-500);
+    }
+    .tab-pill.active { background: var(--navy); color: var(--white); }
+
+    /* Loading shimmer */
+    @keyframes shimmer {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     SCREEN 1: BERANDA
+══════════════════════════════ -->
+<div id="screen-home" class="screen active">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="icon">🧺</div>
+      <span>Laundry<em>Track</em></span>
+    </div>
+    <button class="notif-btn" onclick="showScreen('notif')">
+      🔔
+      <div class="notif-badge"></div>
+    </button>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero-card">
+    <div class="hero-label">Selamat Datang</div>
+    <div class="hero-title">Halo, Selgy! 👋</div>
+    <div class="hero-sub">Pantau cucian kamu kapan saja & di mana saja</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">2</div>
+        <div class="hero-stat-label">Pesanan Aktif</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">8</div>
+        <div class="hero-stat-label">Total Pesanan</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">4.8⭐</div>
+        <div class="hero-stat-label">Rata-rata Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="section-title">Akses Cepat</div>
+  <div class="quick-actions">
+    <button class="qa-btn" onclick="openNewOrder()">
+      <div class="qa-icon">➕</div>
+      <div class="qa-label">Order Baru</div>
+    </button>
+    <button class="qa-btn" onclick="showScreen('track')">
+      <div class="qa-icon">📍</div>
+      <div class="qa-label">Tracking</div>
+    </button>
+    <button class="qa-btn" onclick="showScreen('queue')">
+      <div class="qa-icon">🔢</div>
+      <div class="qa-label">Antrian</div>
+    </button>
+    <button class="qa-btn" onclick="showScreen('chat')">
+      <div class="qa-icon">💬</div>
+      <div class="qa-label">Chat</div>
+    </button>
+  </div>
+
+  <!-- Active Orders -->
+  <div class="section-title">
+    Pesanan Aktif
+    <span onclick="showScreen('history')">Lihat Semua →</span>
+  </div>
+
+  <!-- Order Card 1 -->
+  <div class="order-card" onclick="openOrderDetail('LT-2847')">
+    <div class="order-header">
+      <div>
+        <div class="order-id">#LT-2847</div>
+        <div class="order-name">Selgy Pradista</div>
+        <div class="order-laundry">🏪 Fresh Laundry Kaliurang</div>
+      </div>
+      <div class="status-badge badge-washing">🫧 Mencuci</div>
+    </div>
+    <div class="progress-track">
+      <div class="pt-step done">
+        <div class="pt-dot">✓</div>
+        <div class="pt-label">Diterima</div>
+      </div>
+      <div class="pt-step done">
+        <div class="pt-dot">✓</div>
+        <div class="pt-label">Antri</div>
+      </div>
+      <div class="pt-step active">
+        <div class="pt-dot">🫧</div>
+        <div class="pt-label">Cuci</div>
+      </div>
+      <div class="pt-step">
+        <div class="pt-dot">💨</div>
+        <div class="pt-label">Kering</div>
+      </div>
+      <div class="pt-step">
+        <div class="pt-dot">👔</div>
+        <div class="pt-label">Setrika</div>
+      </div>
+      <div class="pt-step">
+        <div class="pt-dot">✅</div>
+        <div class="pt-label">Selesai</div>
+      </div>
+    </div>
+    <div class="order-footer">
+      <div class="order-eta">⏱ Selesai estimasi: <strong>Hari ini 17.30</strong></div>
+      <div class="order-weight">3,5 kg • Rp 21.000</div>
+    </div>
+  </div>
+
+  <!-- Order Card 2 -->
+  <div class="order-card" onclick="openOrderDetail('LT-2851')">
+    <div class="order-header">
+      <div>
+        <div class="order-id">#LT-2851</div>
+        <div class="order-name">Selgy Pradista</div>
+        <div class="order-laundry">🏪 Bersih Laundry Express</div>
+      </div>
+      <div class="status-badge badge-ironing">👔 Setrika</div>
+    </div>
+    <div class="progress-track">
+      <div class="pt-step done">
+        <div class="pt-dot">✓</div>
+        <div class="pt-label">Diterima</div>
+      </div>
+      <div class="pt-step done">
+        <div class="pt-dot">✓</div>
+        <div class="pt-label">Antri</div>
+      </div>
+      <div class="pt-step done">
+        <div class="pt-dot">✓</div>
+        <div class="pt-label">Cuci</div>
+      </div>
+      <div class="pt-step done">
+        <div class="pt-dot">✓</div>
+        <div class="pt-label">Kering</div>
+      </div>
+      <div class="pt-step active">
+        <div class="pt-dot">👔</div>
+        <div class="pt-label">Setrika</div>
+      </div>
+      <div class="pt-step">
+        <div class="pt-dot">✅</div>
+        <div class="pt-label">Selesai</div>
+      </div>
+    </div>
+    <div class="order-footer">
+      <div class="order-eta">⏱ Selesai estimasi: <strong>Hari ini 15.00</strong></div>
+      <div class="order-weight">2 kg • Express • Rp 35.000</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 2: TRACKING
+══════════════════════════════ -->
+<div id="screen-track" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="showScreen('home')" style="background:var(--navy-soft);border:none;color:white;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px">←</button>
+      <span style="font-weight:800;font-size:17px">Tracking Pesanan</span>
+    </div>
+    <div style="font-size:12px;color:var(--teal)">2 Aktif</div>
+  </div>
+
+  <div class="scroll-area">
+    <div style="margin:16px 16px 0">
+      <input class="form-input" id="trackSearch" placeholder="🔍 Cari nomor pesanan..." style="margin-bottom:0" oninput="searchTrack(this.value)" />
+    </div>
+
+    <div class="section-title">Pesanan Aktif</div>
+
+    <div class="order-card" onclick="openOrderDetail('LT-2847')">
+      <div class="order-header">
+        <div>
+          <div class="order-id">#LT-2847</div>
+          <div class="order-name">Selgy Pradista</div>
+          <div class="order-laundry">🏪 Fresh Laundry Kaliurang</div>
+        </div>
+        <div class="status-badge badge-washing">🫧 Mencuci</div>
+      </div>
+      <div class="progress-track">
+        <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Diterima</div></div>
+        <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Antri</div></div>
+        <div class="pt-step active"><div class="pt-dot">🫧</div><div class="pt-label">Cuci</div></div>
+        <div class="pt-step"><div class="pt-dot">💨</div><div class="pt-label">Kering</div></div>
+        <div class="pt-step"><div class="pt-dot">👔</div><div class="pt-label">Setrika</div></div>
+        <div class="pt-step"><div class="pt-dot">✅</div><div class="pt-label">Selesai</div></div>
+      </div>
+      <div class="order-footer">
+        <div class="order-eta">⏱ <strong>~2 jam lagi</strong></div>
+        <div class="order-weight">3,5 kg • Rp 21.000</div>
+      </div>
+    </div>
+
+    <div class="order-card" onclick="openOrderDetail('LT-2851')">
+      <div class="order-header">
+        <div>
+          <div class="order-id">#LT-2851</div>
+          <div class="order-name">Selgy Pradista</div>
+          <div class="order-laundry">🏪 Bersih Laundry Express</div>
+        </div>
+        <div class="status-badge badge-ironing">👔 Setrika</div>
+      </div>
+      <div class="progress-track">
+        <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Diterima</div></div>
+        <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Antri</div></div>
+        <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Cuci</div></div>
+        <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Kering</div></div>
+        <div class="pt-step active"><div class="pt-dot">👔</div><div class="pt-label">Setrika</div></div>
+        <div class="pt-step"><div class="pt-dot">✅</div><div class="pt-label">Selesai</div></div>
+      </div>
+      <div class="order-footer">
+        <div class="order-eta">⏱ <strong>~30 menit lagi</strong></div>
+        <div class="order-weight">2 kg • Express • Rp 35.000</div>
+      </div>
+    </div>
+
+    <div class="section-title">Siap Diambil</div>
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <div class="order-id">#LT-2839</div>
+          <div class="order-name">Selgy Pradista</div>
+          <div class="order-laundry">🏪 Fresh Laundry Kaliurang</div>
+        </div>
+        <div class="status-badge badge-pickup">✅ Siap Ambil</div>
+      </div>
+      <div style="background:var(--teal-light);border-radius:10px;padding:12px;font-size:13px;color:var(--teal-dark);font-weight:600">
+        🎉 Cucian kamu sudah siap diambil! Buka jam 08.00–21.00
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 3: ANTRIAN
+══════════════════════════════ -->
+<div id="screen-queue" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="showScreen('home')" style="background:var(--navy-soft);border:none;color:white;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px">←</button>
+      <span style="font-weight:800;font-size:17px">Antrian Laundry</span>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+    <!-- Laundry selector -->
+    <div style="margin:16px 16px 0">
+      <select class="form-select">
+        <option>🏪 Fresh Laundry Kaliurang</option>
+        <option>🏪 Bersih Laundry Express</option>
+        <option>🏪 Laundry Kampus UPN</option>
+      </select>
+    </div>
+
+    <!-- Queue status bar -->
+    <div style="margin:12px 16px;background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;font-weight:700">Status Antrian Saat Ini</span>
+        <span style="font-size:11px;color:var(--success);font-weight:700">● Buka</span>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div style="flex:1;text-align:center;background:var(--teal-light);border-radius:10px;padding:12px">
+          <div style="font-size:28px;font-weight:800;font-family:'Space Mono',monospace;color:var(--teal-dark)">7</div>
+          <div style="font-size:11px;color:var(--gray-500)">Antrean Saat Ini</div>
+        </div>
+        <div style="flex:1;text-align:center;background:var(--gray-100);border-radius:10px;padding:12px">
+          <div style="font-size:28px;font-weight:800;font-family:'Space Mono',monospace">3</div>
+          <div style="font-size:11px;color:var(--gray-500)">Sedang Dicuci</div>
+        </div>
+        <div style="flex:1;text-align:center;background:var(--gray-100);border-radius:10px;padding:12px">
+          <div style="font-size:28px;font-weight:800;font-family:'Space Mono',monospace">~45m</div>
+          <div style="font-size:11px;color:var(--gray-500)">Est. Tunggu</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Daftar Antrian</div>
+    <div class="queue-list">
+      <div class="queue-item">
+        <div class="queue-pos">1</div>
+        <div class="queue-info">
+          <div class="queue-name">Budi Santoso</div>
+          <div class="queue-detail">4 kg • Regular · Masuk 07.45</div>
+        </div>
+        <div class="queue-eta">🫧 Mencuci</div>
+      </div>
+      <div class="queue-item">
+        <div class="queue-pos">2</div>
+        <div class="queue-info">
+          <div class="queue-name">Rina Maharani</div>
+          <div class="queue-detail">2.5 kg • Express · Masuk 08.10</div>
+        </div>
+        <div class="queue-eta">🫧 Mencuci</div>
+      </div>
+      <div class="queue-item">
+        <div class="queue-pos">3</div>
+        <div class="queue-info">
+          <div class="queue-name">Ahmad Fauzi</div>
+          <div class="queue-detail">5 kg • Regular · Masuk 08.30</div>
+        </div>
+        <div class="queue-eta">🫧 Mencuci</div>
+      </div>
+      <div class="queue-item" style="border:2px solid var(--teal);border-radius:var(--radius)">
+        <div class="queue-pos yours">4</div>
+        <div class="queue-info">
+          <div class="queue-name">Selgy Pradista <span style="font-size:10px;background:var(--teal);color:white;padding:2px 6px;border-radius:10px;margin-left:4px">Kamu</span></div>
+          <div class="queue-detail">3.5 kg • Regular · Masuk 08.55</div>
+        </div>
+        <div class="queue-eta" style="color:var(--teal-dark)">⏳ Menunggu</div>
+      </div>
+      <div class="queue-item">
+        <div class="queue-pos">5</div>
+        <div class="queue-info">
+          <div class="queue-name">Dewi Kusuma</div>
+          <div class="queue-detail">3 kg • Regular · Masuk 09.05</div>
+        </div>
+        <div class="queue-eta" style="color:var(--gray-300)">⏳ Menunggu</div>
+      </div>
+      <div class="queue-item">
+        <div class="queue-pos">6</div>
+        <div class="queue-info">
+          <div class="queue-name">Rizki Aditya</div>
+          <div class="queue-detail">2 kg • Express · Masuk 09.15</div>
+        </div>
+        <div class="queue-eta" style="color:var(--gray-300)">⏳ Menunggu</div>
+      </div>
+      <div class="queue-item">
+        <div class="queue-pos">7</div>
+        <div class="queue-info">
+          <div class="queue-name">Putri Handayani</div>
+          <div class="queue-detail">4.5 kg • Regular · Masuk 09.30</div>
+        </div>
+        <div class="queue-eta" style="color:var(--gray-300)">⏳ Menunggu</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 4: RIWAYAT
+══════════════════════════════ -->
+<div id="screen-history" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="showScreen('home')" style="background:var(--navy-soft);border:none;color:white;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px">←</button>
+      <span style="font-weight:800;font-size:17px">Riwayat Laundry</span>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+    <div style="margin:16px 16px 0">
+      <input class="form-input" id="historySearch" placeholder="🔍 Cari riwayat..." style="margin-bottom:0" oninput="searchHistory(this.value)"/>
+    </div>
+    <div class="tab-pills" style="margin-top:12px">
+      <button class="tab-pill active" onclick="filterHistory('semua', this)">Semua</button>
+      <button class="tab-pill" onclick="filterHistory('selesai', this)">Selesai</button>
+      <button class="tab-pill" onclick="filterHistory('aktif', this)">Aktif</button>
+      <button class="tab-pill" onclick="filterHistory('dibatalkan', this)">Dibatalkan</button>
+    </div>
+
+    <div style="height:8px"></div>
+
+    <!-- History Item 1 -->
+    <div class="history-item" data-status="aktif" onclick="openOrderDetail('LT-2851')">
+      <div class="history-header">
+        <div>
+          <div class="history-id">#LT-2851 · Hari ini</div>
+          <div class="history-name">Bersih Laundry Express</div>
+          <div class="history-laundry">2 kg • Express</div>
+        </div>
+        <div class="status-badge badge-ironing">👔 Setrika</div>
+      </div>
+      <div class="history-meta">
+        <div class="hm-item"><strong>Rp 35.000</strong>Biaya</div>
+        <div class="hm-item"><strong>09:30</strong>Diterima</div>
+        <div class="hm-item"><strong>~15.00</strong>Est. Selesai</div>
+      </div>
+    </div>
+
+    <div class="history-item" data-status="aktif" onclick="openOrderDetail('LT-2847')">
+      <div class="history-header">
+        <div>
+          <div class="history-id">#LT-2847 · Hari ini</div>
+          <div class="history-name">Fresh Laundry Kaliurang</div>
+          <div class="history-laundry">3.5 kg • Regular</div>
+        </div>
+        <div class="status-badge badge-washing">🫧 Mencuci</div>
+      </div>
+      <div class="history-meta">
+        <div class="hm-item"><strong>Rp 21.000</strong>Biaya</div>
+        <div class="hm-item"><strong>08:55</strong>Diterima</div>
+        <div class="hm-item"><strong>~17.30</strong>Est. Selesai</div>
+      </div>
+    </div>
+
+    <div class="history-item" data-status="selesai" onclick="openOrderDetail('LT-2839')">
+      <div class="history-header">
+        <div>
+          <div class="history-id">#LT-2839 · Kemarin</div>
+          <div class="history-name">Fresh Laundry Kaliurang</div>
+          <div class="history-laundry">2 kg • Regular</div>
+        </div>
+        <div class="status-badge badge-pickup">✅ Siap Ambil</div>
+      </div>
+      <div class="history-meta">
+        <div class="hm-item"><strong>Rp 12.000</strong>Biaya</div>
+        <div class="hm-item"><strong>1 hari lalu</strong>Waktu</div>
+        <div class="hm-item"><strong><span class="rating-stars">★★★★★</span></strong>Rating</div>
+      </div>
+    </div>
+
+    <div class="history-item" data-status="selesai" onclick="openOrderDetail('LT-2821')">
+      <div class="history-header">
+        <div>
+          <div class="history-id">#LT-2821 · 3 hari lalu</div>
+          <div class="history-name">Bersih Laundry Express</div>
+          <div class="history-laundry">4 kg • Regular</div>
+        </div>
+        <div class="status-badge badge-done">✅ Selesai</div>
+      </div>
+      <div class="history-meta">
+        <div class="hm-item"><strong>Rp 24.000</strong>Biaya</div>
+        <div class="hm-item"><strong>3 hari lalu</strong>Waktu</div>
+        <div class="hm-item"><strong><span class="rating-stars">★★★★☆</span></strong>Rating</div>
+      </div>
+    </div>
+
+    <div class="history-item" data-status="selesai" onclick="openOrderDetail('LT-2808')">
+      <div class="history-header">
+        <div>
+          <div class="history-id">#LT-2808 · 1 minggu lalu</div>
+          <div class="history-name">Laundry Kampus UPN</div>
+          <div class="history-laundry">3 kg • Regular</div>
+        </div>
+        <div class="status-badge badge-done">✅ Selesai</div>
+      </div>
+      <div class="history-meta">
+        <div class="hm-item"><strong>Rp 18.000</strong>Biaya</div>
+        <div class="hm-item"><strong>1 minggu lalu</strong>Waktu</div>
+        <div class="hm-item"><strong><span class="rating-stars">★★★★★</span></strong>Rating</div>
+      </div>
+    </div>
+
+    <!-- Total summary -->
+    <div style="margin:16px;background:var(--navy);border-radius:var(--radius);padding:20px;color:white">
+      <div style="font-size:12px;opacity:0.7;margin-bottom:4px">Total Pengeluaran Bulan Ini</div>
+      <div style="font-size:28px;font-weight:800;font-family:'Space Mono',monospace;color:var(--teal)">Rp 110.000</div>
+      <div style="font-size:12px;opacity:0.6;margin-top:4px">8 pesanan · rata-rata Rp 13.750/pesanan</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 5: CHAT
+══════════════════════════════ -->
+<div id="screen-chat" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="showScreen('home')" style="background:var(--navy-soft);border:none;color:white;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px">←</button>
+      <span style="font-weight:800;font-size:17px">Pesan</span>
+    </div>
+  </div>
+
+  <!-- Laundry list for chat -->
+  <div style="padding:12px 16px;border-bottom:1px solid var(--gray-100)">
+    <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px">
+      <div onclick="openChat('fresh')" style="flex-shrink:0;background:var(--teal);color:white;border-radius:12px;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
+        <div style="width:8px;height:8px;border-radius:50%;background:white"></div>
+        Fresh Laundry
+      </div>
+      <div onclick="openChat('bersih')" style="flex-shrink:0;background:var(--white);border:1.5px solid var(--gray-100);border-radius:12px;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--success)"></div>
+        Bersih Express
+      </div>
+      <div onclick="openChat('kampus')" style="flex-shrink:0;background:var(--white);border:1.5px solid var(--gray-100);border-radius:12px;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--gray-300)"></div>
+        Laundry Kampus
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat window -->
+  <div class="chat-header">
+    <div class="chat-avatar">🏪</div>
+    <div>
+      <div class="chat-name">Fresh Laundry Kaliurang</div>
+      <div class="chat-online">● Online sekarang</div>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg them">
+      Halo kak! Ada yang bisa kami bantu? 😊
+      <div class="msg-time">08:30</div>
+    </div>
+    <div class="msg me">
+      Halo, mau tanya cucian saya no #LT-2847 sudah sampai mana ya?
+      <div class="msg-time">08:45</div>
+    </div>
+    <div class="msg them">
+      Sebentar ya kak, kami cek dulu 🔍
+      <div class="msg-time">08:46</div>
+    </div>
+    <div class="msg them">
+      Cucian kakak no #LT-2847 sekarang sedang dalam proses pencucian ya kak. Estimasi selesai sekitar jam 17.30 hari ini. Nanti kami notif kalau sudah selesai! ✅
+      <div class="msg-time">08:47</div>
+    </div>
+    <div class="msg me">
+      Ok makasih ya kak!
+      <div class="msg-time">08:48</div>
+    </div>
+    <div class="msg them">
+      Sama-sama kak 🙏 Ada yang bisa dibantu lagi?
+      <div class="msg-time">08:48</div>
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <input type="text" class="chat-input" id="chatInput" placeholder="Ketik pesan..." onkeypress="handleChatKey(event)" />
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 6: NOTIFIKASI
+══════════════════════════════ -->
+<div id="screen-notif" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="showScreen('home')" style="background:var(--navy-soft);border:none;color:white;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px">←</button>
+      <span style="font-weight:800;font-size:17px">Notifikasi</span>
+    </div>
+    <div style="font-size:12px;color:var(--teal)">3 Belum Dibaca</div>
+  </div>
+
+  <div class="scroll-area" style="padding-top:12px">
+    <div class="notif-item unread">
+      <div class="notif-icon teal">🎉</div>
+      <div class="notif-text">
+        <div class="notif-title">Cucian Siap Diambil!</div>
+        <div class="notif-body">Pesanan #LT-2839 di Fresh Laundry Kaliurang sudah selesai dan siap diambil kapan saja.</div>
+        <div class="notif-time">10 menit yang lalu</div>
+      </div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="notif-icon purple">👔</div>
+      <div class="notif-text">
+        <div class="notif-title">Status Diperbarui — Setrika</div>
+        <div class="notif-body">Pesanan #LT-2851 kini sedang dalam tahap penyetrikaan. Estimasi selesai 15 menit lagi.</div>
+        <div class="notif-time">32 menit yang lalu</div>
+      </div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="notif-icon teal">🫧</div>
+      <div class="notif-text">
+        <div class="notif-title">Proses Mencuci Dimulai</div>
+        <div class="notif-body">Pesanan #LT-2847 sudah mulai diproses. Estimasi selesai hari ini jam 17.30.</div>
+        <div class="notif-time">1 jam yang lalu</div>
+      </div>
+    </div>
+
+    <div style="padding:8px 16px;font-size:12px;font-weight:700;color:var(--gray-500)">Sebelumnya</div>
+
+    <div class="notif-item">
+      <div class="notif-icon orange">⭐</div>
+      <div class="notif-text">
+        <div class="notif-title">Beri Rating Pesanan #LT-2821</div>
+        <div class="notif-body">Bagaimana pengalaman laundry kamu kemarin? Berikan ulasan untuk Bersih Laundry Express.</div>
+        <div class="notif-time">3 hari yang lalu</div>
+      </div>
+    </div>
+
+    <div class="notif-item">
+      <div class="notif-icon green">✅</div>
+      <div class="notif-text">
+        <div class="notif-title">Pesanan Diterima!</div>
+        <div class="notif-body">Pesanan #LT-2821 berhasil diterima oleh Bersih Laundry Express dan masuk antrian.</div>
+        <div class="notif-time">3 hari yang lalu</div>
+      </div>
+    </div>
+
+    <div class="notif-item">
+      <div class="notif-icon teal">🎉</div>
+      <div class="notif-text">
+        <div class="notif-title">Selamat Datang di Laundry Tracker!</div>
+        <div class="notif-body">Akun kamu berhasil dibuat. Mulai tracking cucianmu sekarang dan hemat waktu!</div>
+        <div class="notif-time">2 minggu yang lalu</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     BOTTOM NAV
+══════════════════════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="showScreen('home')">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">Beranda</span>
+  </button>
+  <button class="nav-item" id="nav-track" onclick="showScreen('track')">
+    <span class="nav-icon">📍</span>
+    <span class="nav-label">Tracking</span>
+  </button>
+  <button class="nav-item" id="nav-queue" onclick="showScreen('queue')">
+    <span class="nav-icon">🔢</span>
+    <span class="nav-label">Antrian</span>
+  </button>
+  <button class="nav-item" id="nav-history" onclick="showScreen('history')">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">Riwayat</span>
+  </button>
+  <button class="nav-item" id="nav-chat" onclick="showScreen('chat')">
+    <span class="nav-icon">💬</span>
+    <span class="nav-label">Chat</span>
+  </button>
+</nav>
+
+<!-- ══════════════════════════════
+     MODAL: ORDER DETAIL
+══════════════════════════════ -->
+<div class="modal-overlay" id="orderModal" onclick="closeModal(event)">
+  <div class="modal-sheet" onclick="e=>e.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalOrderId">Detail Pesanan #LT-2847</div>
+
+    <div id="modalContent">
+      <div class="detail-row"><span>Nama Pelanggan</span><span>Selgy Pradista</span></div>
+      <div class="detail-row"><span>Laundry</span><span>Fresh Laundry Kaliurang</span></div>
+      <div class="detail-row"><span>Berat Cucian</span><span>3,5 kg</span></div>
+      <div class="detail-row"><span>Jenis Layanan</span><span>Regular</span></div>
+      <div class="detail-row"><span>Status</span><span>🫧 Mencuci</span></div>
+      <div class="detail-row"><span>Tanggal Masuk</span><span>02 Jun 2026, 08:55</span></div>
+      <div class="detail-row"><span>Estimasi Selesai</span><span>02 Jun 2026, 17:30</span></div>
+      <div class="detail-row"><span>Total Biaya</span><span style="color:var(--teal-dark);font-size:15px">Rp 21.000</span></div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn-primary" style="background:var(--navy)" onclick="document.getElementById('orderModal').classList.remove('open')">Tutup</button>
+      <button class="btn-primary" onclick="document.getElementById('orderModal').classList.remove('open');showScreen('chat');showToast('💬 Hubungi laundry')">💬 Chat Laundry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MODAL: NEW ORDER
+══════════════════════════════ -->
+<div class="modal-overlay" id="newOrderModal" onclick="closeModal(event)">
+  <div class="modal-sheet" onclick="e=>e.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Order Laundry Baru</div>
+    <div class="form-group">
+      <label class="form-label">Pilih Laundry</label>
+      <select class="form-select">
+        <option>🏪 Fresh Laundry Kaliurang</option>
+        <option>🏪 Bersih Laundry Express</option>
+        <option>🏪 Laundry Kampus UPN</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Berat Cucian (kg)</label>
+      <input class="form-input" type="number" placeholder="Contoh: 3.5" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Jenis Layanan</label>
+      <select class="form-select">
+        <option>Regular (2 hari)</option>
+        <option>Express (1 hari) +50%</option>
+        <option>Same Day +100%</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Catatan Khusus (opsional)</label>
+      <input class="form-input" placeholder="Contoh: pisahkan baju putih..." />
+    </div>
+    <button class="btn-primary" onclick="submitNewOrder()">🧺 Buat Pesanan</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">🔔 Notifikasi</div>
+
+<script>
+  const screens = ['home','track','queue','history','chat','notif'];
+
+  function showScreen(name) {
+    screens.forEach(s => {
+      document.getElementById('screen-' + s)?.classList.remove('active');
+      document.getElementById('nav-' + s)?.classList.remove('active');
+    });
+    document.getElementById('screen-' + name)?.classList.add('active');
+    document.getElementById('nav-' + name)?.classList.add('active');
+  }
+
+  function showToast(msg, duration = 2500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  function openOrderDetail(id) {
+    const data = {
+      'LT-2847': {
+        name:'Selgy Pradista', laundry:'Fresh Laundry Kaliurang',
+        weight:'3,5 kg', service:'Regular', status:'🫧 Mencuci',
+        date:'02 Jun 2026, 08:55', eta:'02 Jun 2026, 17:30', cost:'Rp 21.000'
+      },
+      'LT-2851': {
+        name:'Selgy Pradista', laundry:'Bersih Laundry Express',
+        weight:'2 kg', service:'Express', status:'👔 Setrika',
+        date:'02 Jun 2026, 09:30', eta:'02 Jun 2026, 15:00', cost:'Rp 35.000'
+      }
+    };
+    const d = data[id] || data['LT-2847'];
+    document.getElementById('modalOrderId').textContent = 'Detail Pesanan #' + id;
+    document.getElementById('modalContent').innerHTML = `
+      <div class="detail-row"><span>Nama Pelanggan</span><span>${d.name}</span></div>
+      <div class="detail-row"><span>Laundry</span><span>${d.laundry}</span></div>
+      <div class="detail-row"><span>Berat Cucian</span><span>${d.weight}</span></div>
+      <div class="detail-row"><span>Jenis Layanan</span><span>${d.service}</span></div>
+      <div class="detail-row"><span>Status</span><span>${d.status}</span></div>
+      <div class="detail-row"><span>Tanggal Masuk</span><span>${d.date}</span></div>
+      <div class="detail-row"><span>Estimasi Selesai</span><span>${d.eta}</span></div>
+      <div class="detail-row"><span>Total Biaya</span><span style="color:var(--teal-dark);font-size:15px">${d.cost}</span></div>
+    `;
+    document.getElementById('orderModal').classList.add('open');
+  }
+
+  function openNewOrder() {
+    document.getElementById('newOrderModal').classList.add('open');
+  }
+
+  function submitNewOrder() {
+    document.getElementById('newOrderModal').classList.remove('open');
+    showToast('🎉 Pesanan berhasil dibuat!');
+    setTimeout(() => showToast('📲 Notifikasi akan dikirim saat cucian diproses'), 3000);
+  }
+
+  function closeModal(e) {
+    if (e.target.classList.contains('modal-overlay')) {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+    }
+  }
+
+  function openChat(id) {
+    showToast('💬 Membuka chat...');
+  }
+
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    const msgs = document.getElementById('chatMessages');
+    const now = new Date();
+    const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    msgs.innerHTML += `<div class="msg me">${msg}<div class="msg-time">${time}</div></div>`;
+    input.value = '';
+    msgs.scrollTop = msgs.scrollHeight;
+    setTimeout(() => {
+      msgs.innerHTML += `<div class="msg them">Baik kak, akan kami bantu segera! 🙏<div class="msg-time">${time}</div></div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 1200);
+  }
+
+  function handleChatKey(e) {
+    if (e.key === 'Enter') sendChat();
+  }
+
+  // Simulate live update after 5s
+  setTimeout(() => {
+    showToast('🎉 Pesanan #LT-2851 sudah selesai! Siap diambil.');
+  }, 5000);
+</script>
+</body>
+</html>
